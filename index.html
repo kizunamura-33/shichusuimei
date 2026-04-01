@@ -1,0 +1,714 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>✨ 星詠み四柱推命 ✨</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Zen+Maru+Gothic:wght@400;500;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --pink:     #FFB7C5;
+      --lavender: #C8B9E8;
+      --mint:     #A8E6CF;
+      --peach:    #FFD3A5;
+      --sky:      #B3D9F7;
+      --cream:    #FFF8F0;
+      --white:    #FFFFFF;
+      --text:     #5C4A7A;
+      --sub:      #9B7FBE;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Zen Maru Gothic', sans-serif;
+      background: linear-gradient(135deg, #f0d6f5 0%, #fce4ec 40%, #e3f2fd 100%);
+      min-height: 100vh;
+      color: var(--text);
+    }
+
+    /* Stars background */
+    body::before {
+      content: '';
+      position: fixed; inset: 0;
+      background-image:
+        radial-gradient(circle, rgba(255,255,255,0.8) 1px, transparent 1px),
+        radial-gradient(circle, rgba(255,255,255,0.5) 1px, transparent 1px);
+      background-size: 80px 80px, 40px 40px;
+      background-position: 0 0, 20px 20px;
+      pointer-events: none; z-index: 0;
+    }
+
+    .container { max-width: 800px; margin: 0 auto; padding: 20px; position: relative; z-index: 1; }
+
+    /* ── Header ── */
+    header { text-align: center; padding: 40px 0 30px; }
+    .header-char {
+      width: 120px; height: 120px;
+      margin: 0 auto 16px;
+      animation: float 3s ease-in-out infinite;
+    }
+    @keyframes float { 0%,100%{transform:translateY(0)} 50%{transform:translateY(-10px)} }
+    header h1 {
+      font-size: 2rem; font-weight: 700;
+      background: linear-gradient(135deg, #9B5FBE, #E91E8C);
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+      letter-spacing: .2em;
+    }
+    header p { color: var(--sub); margin-top: 8px; font-size: .95rem; }
+
+    /* ── Card ── */
+    .card {
+      background: rgba(255,255,255,0.82);
+      backdrop-filter: blur(12px);
+      border-radius: 24px;
+      padding: 32px;
+      margin-bottom: 24px;
+      box-shadow: 0 8px 32px rgba(155,95,190,0.12);
+      border: 1.5px solid rgba(255,255,255,0.7);
+    }
+    .card-title {
+      font-size: 1.1rem; font-weight: 700;
+      color: var(--sub); margin-bottom: 20px;
+      display: flex; align-items: center; gap: 8px;
+    }
+    .card-title::before { content: ''; display: block; width: 4px; height: 20px; background: linear-gradient(var(--pink),var(--lavender)); border-radius: 2px; }
+
+    /* ── Form ── */
+    .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+    @media(max-width:520px){ .form-grid { grid-template-columns: 1fr; } }
+    .form-group { display: flex; flex-direction: column; gap: 6px; }
+    .form-group label { font-size: .85rem; color: var(--sub); font-weight: 500; }
+    .form-group input, .form-group select {
+      padding: 10px 14px; border-radius: 12px;
+      border: 1.5px solid var(--lavender);
+      background: rgba(255,255,255,0.9);
+      font-family: inherit; font-size: .95rem;
+      color: var(--text); outline: none;
+      transition: border .2s, box-shadow .2s;
+    }
+    .form-group input:focus, .form-group select:focus {
+      border-color: var(--sub);
+      box-shadow: 0 0 0 3px rgba(155,95,190,0.15);
+    }
+    .form-group.full { grid-column: 1/-1; }
+
+    /* ── Button ── */
+    .btn {
+      width: 100%; padding: 14px;
+      background: linear-gradient(135deg, #BE7FD8, #E91E8C);
+      color: #fff; border: none; border-radius: 16px;
+      font-family: inherit; font-size: 1.05rem; font-weight: 700;
+      cursor: pointer; letter-spacing: .1em;
+      box-shadow: 0 4px 20px rgba(233,30,140,0.3);
+      transition: transform .15s, box-shadow .15s;
+      margin-top: 8px;
+    }
+    .btn:hover { transform: translateY(-2px); box-shadow: 0 8px 28px rgba(233,30,140,0.4); }
+    .btn:active { transform: translateY(0); }
+
+    /* ── Results ── */
+    #results { display: none; }
+
+    /* Pillars table */
+    .pillars-wrap { overflow-x: auto; }
+    .pillars {
+      display: grid; grid-template-columns: repeat(4,1fr);
+      gap: 12px; min-width: 360px;
+    }
+    .pillar {
+      background: linear-gradient(160deg, rgba(255,255,255,0.95), rgba(240,220,255,0.5));
+      border-radius: 16px; padding: 16px 8px;
+      text-align: center;
+      border: 1.5px solid rgba(200,185,232,0.5);
+      box-shadow: 0 2px 12px rgba(155,95,190,0.08);
+    }
+    .pillar-label { font-size: .75rem; color: var(--sub); margin-bottom: 8px; }
+    .pillar-stem {
+      font-size: 2.2rem; font-weight: 700; line-height: 1;
+      margin-bottom: 4px;
+    }
+    .pillar-branch { font-size: 2rem; font-weight: 700; line-height: 1; }
+    .pillar-elem { font-size: .7rem; margin-top: 6px; padding: 2px 8px; border-radius: 99px; display: inline-block; }
+    .elem-wood  { background:#d4edda; color:#2d7a2d; }
+    .elem-fire  { background:#fde2d8; color:#c0392b; }
+    .elem-earth { background:#fef9c3; color:#8a6a00; }
+    .elem-metal { background:#e8e8e8; color:#555; }
+    .elem-water { background:#d0eaf8; color:#1565c0; }
+
+    /* Five Elements bar chart */
+    .elem-bars { display: flex; flex-direction: column; gap: 10px; margin-top: 8px; }
+    .elem-row { display: flex; align-items: center; gap: 10px; }
+    .elem-name { width: 28px; font-size: .85rem; font-weight: 700; }
+    .elem-bar-wrap { flex: 1; background: rgba(200,185,232,0.2); border-radius: 99px; height: 14px; overflow: hidden; }
+    .elem-bar { height: 100%; border-radius: 99px; transition: width .8s cubic-bezier(.4,0,.2,1); }
+    .bar-wood  { background: linear-gradient(90deg,#56ab2f,#a8e063); }
+    .bar-fire  { background: linear-gradient(90deg,#f7971e,#ffd200); }
+    .bar-earth { background: linear-gradient(90deg,#c79a3c,#f9e082); }
+    .bar-metal { background: linear-gradient(90deg,#bdc3c7,#e8e8e8); }
+    .bar-water { background: linear-gradient(90deg,#2980b9,#6dd5fa); }
+    .elem-count { width: 20px; text-align: right; font-size: .8rem; color: var(--sub); }
+
+    /* Personality card */
+    .personality-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+    @media(max-width:520px){ .personality-grid { grid-template-columns: 1fr; } }
+    .personality-item {
+      background: linear-gradient(135deg, rgba(255,183,197,0.2), rgba(200,185,232,0.2));
+      border-radius: 14px; padding: 14px;
+      border: 1px solid rgba(200,185,232,0.4);
+    }
+    .personality-item h4 { font-size: .8rem; color: var(--sub); margin-bottom: 6px; }
+    .personality-item p { font-size: .9rem; line-height: 1.6; }
+
+    /* Fortune stars */
+    .fortune-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+    @media(max-width:520px){ .fortune-grid { grid-template-columns: 1fr; } }
+    .fortune-item {
+      border-radius: 16px; padding: 16px;
+      position: relative; overflow: hidden;
+    }
+    .fortune-item.love    { background: linear-gradient(135deg,#ffe0eb,#ffd3e8); border: 1px solid #ffb7d5; }
+    .fortune-item.work    { background: linear-gradient(135deg,#e0f0ff,#d3e8ff); border: 1px solid #b7d5ff; }
+    .fortune-item.health  { background: linear-gradient(135deg,#e0ffee,#d3ffe8); border: 1px solid #b7ffd5; }
+    .fortune-item.money   { background: linear-gradient(135deg,#fff8d3,#fff3b7); border: 1px solid #ffe88a; }
+    .fortune-icon { font-size: 1.6rem; margin-bottom: 6px; }
+    .fortune-label { font-size: .8rem; color: var(--sub); margin-bottom: 4px; }
+    .fortune-stars { color: #E91E8C; font-size: 1.1rem; margin-bottom: 6px; }
+    .fortune-text { font-size: .85rem; line-height: 1.6; }
+
+    /* Lucky info */
+    .lucky-grid { display: flex; flex-wrap: wrap; gap: 10px; }
+    .lucky-chip {
+      padding: 8px 16px; border-radius: 99px;
+      background: rgba(255,255,255,0.8);
+      border: 1.5px solid var(--lavender);
+      font-size: .85rem;
+    }
+    .lucky-chip span { color: var(--sub); font-size: .75rem; margin-right: 4px; }
+
+    /* Character for results */
+    .result-char { text-align: center; margin-bottom: 20px; }
+    .result-char svg { width: 90px; height: 90px; animation: float 3s ease-in-out infinite; }
+
+    .divider { text-align: center; color: var(--lavender); font-size: 1.4rem; margin: 8px 0; }
+
+    footer { text-align: center; padding: 30px 0 20px; color: var(--sub); font-size: .8rem; }
+
+    .tag {
+      display: inline-block; padding: 3px 10px; border-radius: 99px;
+      font-size: .75rem; font-weight: 700; margin-left: 6px;
+    }
+  </style>
+</head>
+<body>
+<div class="container">
+
+  <!-- Header -->
+  <header>
+    <svg class="header-char" viewBox="0 0 120 120" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <!-- Moon background -->
+      <circle cx="60" cy="60" r="50" fill="url(#moonGrad)"/>
+      <defs>
+        <radialGradient id="moonGrad" cx="40%" cy="35%">
+          <stop offset="0%" stop-color="#fff8d3"/>
+          <stop offset="100%" stop-color="#ffe48a"/>
+        </radialGradient>
+      </defs>
+      <!-- Stars -->
+      <text x="10" y="30" font-size="14">✦</text>
+      <text x="90" y="25" font-size="10">✦</text>
+      <text x="100" y="80" font-size="12">✦</text>
+      <text x="5" y="90" font-size="8">✦</text>
+      <!-- Cat face -->
+      <ellipse cx="60" cy="68" rx="26" ry="22" fill="#fff0d6"/>
+      <!-- Ears -->
+      <polygon points="38,52 44,40 50,52" fill="#ffe0a0"/>
+      <polygon points="70,52 76,40 82,52" fill="#ffe0a0"/>
+      <polygon points="40,51 44,43 49,51" fill="#ffb7c5"/>
+      <polygon points="71,51 76,43 81,51" fill="#ffb7c5"/>
+      <!-- Eyes -->
+      <ellipse cx="52" cy="64" rx="4" ry="5" fill="#5c4a7a"/>
+      <ellipse cx="68" cy="64" rx="4" ry="5" fill="#5c4a7a"/>
+      <circle cx="53.5" cy="62.5" r="1.5" fill="white"/>
+      <circle cx="69.5" cy="62.5" r="1.5" fill="white"/>
+      <!-- Nose -->
+      <ellipse cx="60" cy="70" rx="2.5" ry="1.5" fill="#ffb7c5"/>
+      <!-- Mouth -->
+      <path d="M57 72 Q60 75 63 72" stroke="#c0907a" stroke-width="1.2" fill="none"/>
+      <!-- Whiskers -->
+      <line x1="34" y1="68" x2="50" y2="70" stroke="#ccc" stroke-width="1"/>
+      <line x1="34" y1="72" x2="50" y2="72" stroke="#ccc" stroke-width="1"/>
+      <line x1="70" y1="70" x2="86" y2="68" stroke="#ccc" stroke-width="1"/>
+      <line x1="70" y1="72" x2="86" y2="72" stroke="#ccc" stroke-width="1"/>
+      <!-- Crown/Stars decoration -->
+      <text x="47" y="50" font-size="16">👑</text>
+    </svg>
+    <h1>星詠み四柱推命</h1>
+    <p>あなたの生年月日から、運命の星を読み解きます ✨</p>
+  </header>
+
+  <!-- Input Form -->
+  <div class="card" id="formCard">
+    <div class="card-title">生年月日を入力してください</div>
+    <div class="form-grid">
+      <div class="form-group full">
+        <label>お名前（ニックネームでもOK）</label>
+        <input type="text" id="name" placeholder="例：さくら" />
+      </div>
+      <div class="form-group">
+        <label>生年（西暦）</label>
+        <input type="number" id="year" placeholder="例：1995" min="1900" max="2025" />
+      </div>
+      <div class="form-group">
+        <label>生月</label>
+        <select id="month">
+          <option value="">選択してください</option>
+          <option value="1">1月</option><option value="2">2月</option>
+          <option value="3">3月</option><option value="4">4月</option>
+          <option value="5">5月</option><option value="6">6月</option>
+          <option value="7">7月</option><option value="8">8月</option>
+          <option value="9">9月</option><option value="10">10月</option>
+          <option value="11">11月</option><option value="12">12月</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label>生日</label>
+        <select id="day">
+          <option value="">選択してください</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label>生まれた時間帯（わかる場合）</label>
+        <select id="hour">
+          <option value="-1">不明（算命しない）</option>
+          <option value="23">子時 23:00〜01:00</option>
+          <option value="1">丑時 01:00〜03:00</option>
+          <option value="3">寅時 03:00〜05:00</option>
+          <option value="5">卯時 05:00〜07:00</option>
+          <option value="7">辰時 07:00〜09:00</option>
+          <option value="9">巳時 09:00〜11:00</option>
+          <option value="11">午時 11:00〜13:00</option>
+          <option value="13">未時 13:00〜15:00</option>
+          <option value="15">申時 15:00〜17:00</option>
+          <option value="17">酉時 17:00〜19:00</option>
+          <option value="19">戌時 19:00〜21:00</option>
+          <option value="21">亥時 21:00〜23:00</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label>性別</label>
+        <select id="gender">
+          <option value="female">女性</option>
+          <option value="male">男性</option>
+        </select>
+      </div>
+    </div>
+    <button class="btn" onclick="calculate()">✨ 鑑定する ✨</button>
+  </div>
+
+  <!-- Results -->
+  <div id="results">
+
+    <!-- Pillars -->
+    <div class="card">
+      <div class="result-char">
+        <svg id="resultChar" viewBox="0 0 90 90" fill="none" xmlns="http://www.w3.org/2000/svg"></svg>
+      </div>
+      <div class="card-title">四柱（命式）</div>
+      <div class="pillars-wrap">
+        <div class="pillars" id="pillarsGrid"></div>
+      </div>
+    </div>
+
+    <!-- Five Elements -->
+    <div class="card">
+      <div class="card-title">五行バランス</div>
+      <div class="elem-bars" id="elemBars"></div>
+    </div>
+
+    <!-- Personality -->
+    <div class="card">
+      <div class="card-title">性格・特性</div>
+      <div class="personality-grid" id="personalityGrid"></div>
+    </div>
+
+    <!-- Fortune -->
+    <div class="card">
+      <div class="card-title">今年の運勢</div>
+      <div class="fortune-grid" id="fortuneGrid"></div>
+    </div>
+
+    <!-- Lucky -->
+    <div class="card">
+      <div class="card-title">ラッキー情報</div>
+      <div class="lucky-grid" id="luckyGrid"></div>
+    </div>
+
+    <!-- Advice -->
+    <div class="card">
+      <div class="card-title">星からのメッセージ</div>
+      <div id="adviceText" style="line-height:1.8;font-size:.95rem;"></div>
+    </div>
+
+  </div><!-- /results -->
+
+  <footer>✦ 星詠み四柱推命 ✦ 占い結果はエンターテインメントとしてお楽しみください</footer>
+</div><!-- /container -->
+
+<script>
+// ── Data ─────────────────────────────────────────────────────────
+const STEMS   = ['甲','乙','丙','丁','戊','己','庚','辛','壬','癸'];
+const BRANCHES= ['子','丑','寅','卯','辰','巳','午','未','申','酉','戌','亥'];
+
+const STEM_ELEM = ['木','木','火','火','土','土','金','金','水','水'];
+const BRANCH_ELEM=['水','土','木','木','土','火','火','土','金','金','土','水'];
+
+const ELEM_COLORS = { '木':'wood','火':'fire','土':'earth','金':'metal','水':'water' };
+const ELEM_EMOJI  = { '木':'🌿','火':'🔥','土':'🌍','金':'✨','水':'💧' };
+
+// Solar term approximate dates (month, day) for the 12 Chinese months (節)
+const SOLAR_TERMS = [
+  {m:2,d:4},  // 立春 → 寅月 start (index 2)
+  {m:3,d:6},  // 啓蟄 → 卯月 start
+  {m:4,d:5},  // 清明 → 辰月 start
+  {m:5,d:6},  // 立夏 → 巳月 start
+  {m:6,d:6},  // 芒種 → 午月 start
+  {m:7,d:7},  // 小暑 → 未月 start
+  {m:8,d:7},  // 立秋 → 申月 start
+  {m:9,d:8},  // 白露 → 酉月 start
+  {m:10,d:8}, // 寒露 → 戌月 start
+  {m:11,d:7}, // 立冬 → 亥月 start
+  {m:12,d:7}, // 大雪 → 子月 start
+  {m:1,d:6},  // 小寒 → 丑月 start (next year's Jan)
+];
+
+// ── Calculation ───────────────────────────────────────────────────
+function getJDN(y, m, d) {
+  const date = new Date(y, m-1, d);
+  const ref  = new Date(1900, 0, 1);
+  return Math.round((date - ref) / 86400000);
+}
+
+function getYearPillar(y, m, d) {
+  // Year changes at 立春 (~Feb 4)
+  let ky = y;
+  if (m < 2 || (m === 2 && d < 4)) ky = y - 1;
+  const si = ((ky - 4) % 10 + 10) % 10;
+  const bi = ((ky - 4) % 12 + 12) % 12;
+  return { stem: si, branch: bi };
+}
+
+function getMonthBranch(y, m, d) {
+  // 12 branches starting from 寅(index 2) for 立春
+  // Determine which solar term the date falls after
+  let branchOffset;
+  if (m === 1) {
+    if (d >= 6) branchOffset = 11; // 丑月
+    else branchOffset = 10;        // 子月 (prev)
+  } else {
+    // Check against approximate solar term for this month
+    const st = SOLAR_TERMS[m - 2]; // m=2 -> index 0 (立春)
+    if (m >= 2 && m <= 12) {
+      const termIdx = m - 2; // 0-10
+      branchOffset = d >= SOLAR_TERMS[termIdx].d ? termIdx + 2 : termIdx + 1;
+      if (branchOffset > 11) branchOffset -= 12;
+      if (branchOffset < 0)  branchOffset += 12;
+    } else {
+      branchOffset = 11;
+    }
+  }
+  return ((branchOffset % 12) + 12) % 12;
+}
+
+function getMonthStem(yearStemIdx, monthBranchIdx) {
+  // Month stem table: based on year stem group
+  // 甲己年: 寅月=丙(2), 乙庚年: 寅月=戊(4), 丙辛年: 寅月=庚(6), 丁壬年: 寅月=壬(8), 戊癸年: 寅月=甲(0)
+  const group = yearStemIdx % 5;
+  const baseStems = [2, 4, 6, 8, 0]; // corresponding to 寅月 stem index
+  // 寅月 is branch index 2; month number from 寅 = (branchIdx - 2 + 12) % 12
+  const monthNum = (monthBranchIdx - 2 + 12) % 12;
+  return (baseStems[group] + monthNum) % 10;
+}
+
+function getDayPillar(y, m, d) {
+  const daysDiff = getJDN(y, m, d);
+  // Jan 1, 1900 = 甲戌 = index 10 in the 60-cycle (0=甲子)
+  const idx = ((daysDiff + 10) % 60 + 60) % 60;
+  return { stem: idx % 10, branch: idx % 12, idx };
+}
+
+function getHourBranch(h) {
+  if (h < 0) return -1;
+  if (h === 23) return 0; // 子時
+  return Math.floor((h + 1) / 2) % 12;
+}
+
+function getHourStem(dayStemIdx, hourBranchIdx) {
+  const group = dayStemIdx % 5;
+  const baseStems = [0, 2, 4, 6, 8]; // 子時 stem for each group
+  return (baseStems[group] + hourBranchIdx) % 10;
+}
+
+function countElements(pillars) {
+  const counts = { '木':0,'火':0,'土':0,'金':0,'水':0 };
+  pillars.forEach(p => {
+    if (p.stem >= 0)   counts[STEM_ELEM[p.stem]]++;
+    if (p.branch >= 0) counts[BRANCH_ELEM[p.branch]]++;
+  });
+  return counts;
+}
+
+// ── Content ───────────────────────────────────────────────────────
+const STEM_PERSONALITY = [
+  { title:'甲木タイプ', traits:['正直で真面目','強いリーダーシップ','向上心が旺盛','頑固な一面も'], core:'真っ直ぐに天へ伸びる大樹のような人。強い意志と責任感で周囲を引っ張ります。' },
+  { title:'乙木タイプ', traits:['柔軟で適応力抜群','芸術的センス','思いやりがある','遠回りが多い'], core:'野に咲く花のような人。しなやかな強さと繊細な感性を持ち、人の心を癒します。' },
+  { title:'丙火タイプ', traits:['明るく陽気','社交上手','情熱的','感情の波がある'], core:'太陽のように輝く人。あなたの笑顔は周りを暖かく照らし、自然と人が集まります。' },
+  { title:'丁火タイプ', traits:['直感力が高い','繊細で情熱的','忍耐強い','心配性'], core:'静かに燃えるろうそくの炎のような人。内に秘めた情熱と鋭い洞察力が魅力です。' },
+  { title:'戊土タイプ', traits:['安定感があり頼られる','包容力が大きい','現実的','行動が遅い'], core:'大地のように揺るぎない人。どんな人も受け入れる包容力と安定感が際立ちます。' },
+  { title:'己土タイプ', traits:['細やかな気配り','慎重で堅実','分析力がある','優柔不断な面も'], core:'肥沃な畑のような人。丁寧な気配りと地道な努力が、周りに豊かさをもたらします。' },
+  { title:'庚金タイプ', traits:['意志が強く正義感','決断力がある','行動派','融通が利かない'], core:'磨かれた刀のような人。強い意志と正義感で、困難にも真っ向から立ち向かいます。' },
+  { title:'辛金タイプ', traits:['美意識が高い','完璧主義','繊細で感受性豊か','プライドが高い'], core:'輝く宝石のような人。洗練された美意識と完璧を求める姿勢が、唯一無二の輝きを放ちます。' },
+  { title:'壬水タイプ', traits:['頭脳明晰','適応力が高い','行動力がある','移り気'], core:'大河のように流れる人。溢れる知恵と適応力で、どんな状況でも道を切り開きます。' },
+  { title:'癸水タイプ', traits:['感受性が豊か','直感力が鋭い','思慮深い','内向的'], core:'静かな霧雨のような人。深い感受性と鋭い直感が、他者には見えないものを感じ取ります。' },
+];
+
+const ELEM_ADVICE = {
+  '木':['新しいことへの挑戦が吉','直感を信じて行動','人間関係を大切に'],
+  '火':['情熱を持って取り組む','感謝の気持ちを忘れず','焦らずじっくりと'],
+  '土':['地道な努力が報われる','安定を大切に','人の意見にも耳を傾けて'],
+  '金':['決断力を発揮する時','美しいものに触れる','完璧を求めすぎないで'],
+  '水':['柔軟性を活かして','アイデアを形にする','感情を上手に表現'],
+};
+
+const LUCKY_COLORS = { '木':['グリーン','水色'], '火':['レッド','オレンジ'], '土':['イエロー','ベージュ'], '金':['ホワイト','ゴールド'], '水':['ブラック','ネイビー'] };
+const LUCKY_DIR = { '木':'東・南東', '火':'南', '土':'中央・南西', '金':'西・北西', '水':'北' };
+const LUCKY_NUM = { '木':['3','8'], '火':['2','7'], '土':['5','0'], '金':['4','9'], '水':['1','6'] };
+
+function fortuneRating(base, mod) {
+  return Math.min(5, Math.max(1, base + mod));
+}
+
+function stars(n) {
+  return '★'.repeat(n) + '☆'.repeat(5-n);
+}
+
+const FORTUNE_TEXTS = {
+  love: [
+    '出会いの波が来ています。積極的に行動することで素敵な縁が結ばれそう。',
+    '既存の関係がより深まる時期。相手への感謝を言葉にすることが大切です。',
+    '自分磨きに最適な時期。内面を高めることで魅力がアップします。',
+    'ドキドキするような展開が期待できます。ときめきを大切にして。',
+    'ゆっくり関係を育む時期。焦らず心地よいペースで進めましょう。',
+  ],
+  work: [
+    '新しいプロジェクトや役割で実力を発揮できます。チャンスを掴んで。',
+    'コツコツ積み上げた努力が認められる時期。自信を持って取り組んで。',
+    'チームワークが鍵になります。周りとの連携を意識しましょう。',
+    'アイデアが豊富に湧いてくる時期。積極的に発言することが吉。',
+    '基盤固めに最適な時期。焦らず丁寧に仕事を進めましょう。',
+  ],
+  health: [
+    '活動的に動ける良い時期。新しい運動習慣を始めるのもおすすめ。',
+    '十分な休息をとることが大切。睡眠の質を大切にしましょう。',
+    '食生活を見直すと運気アップ。バランスの良い食事を心がけて。',
+    'ストレス発散が鍵。好きなことに時間を使いましょう。',
+    '大きな変化はなく安定しています。規則正しい生活が吉。',
+  ],
+  money: [
+    '臨時収入の可能性があります。ただし衝動買いには注意して。',
+    '計画的な貯蓄が吉。長期的な視点でお金を管理しましょう。',
+    '投資や学びへの支出は後で大きなリターンになるかも。',
+    '人との縁がお金の縁につながる時期。ご縁を大切に。',
+    '慎重に支出を管理する時期。焦った判断は避けましょう。',
+  ],
+};
+
+// ── Cute character SVG for results ───────────────────────────────
+function getResultChar(dominantElem) {
+  const palettes = {
+    '木': { bg:'#e8f5e9', body:'#c8e6c9', acc:'#4caf50' },
+    '火': { bg:'#fff3e0', body:'#ffe0b2', acc:'#ff9800' },
+    '土': { bg:'#fffde7', body:'#fff9c4', acc:'#fbc02d' },
+    '金': { bg:'#f3e5f5', body:'#e1bee7', acc:'#9c27b0' },
+    '水': { bg:'#e3f2fd', body:'#bbdefb', acc:'#2196f3' },
+  };
+  const p = palettes[dominantElem] || palettes['水'];
+  return `
+<circle cx="45" cy="45" r="42" fill="${p.bg}"/>
+<ellipse cx="45" cy="52" rx="22" ry="19" fill="${p.body}"/>
+<polygon points="26,42 31,30 37,42" fill="${p.body}"/>
+<polygon points="53,42 59,30 65,42" fill="${p.body}"/>
+<polygon points="28,41 31,33 36,41" fill="${p.acc}" opacity=".5"/>
+<polygon points="54,41 59,33 64,41" fill="${p.acc}" opacity=".5"/>
+<ellipse cx="38" cy="49" rx="3.5" ry="4.5" fill="#5c4a7a"/>
+<ellipse cx="52" cy="49" rx="3.5" ry="4.5" fill="#5c4a7a"/>
+<circle cx="39.5" cy="47.5" r="1.3" fill="white"/>
+<circle cx="53.5" cy="47.5" r="1.3" fill="white"/>
+<ellipse cx="45" cy="55" rx="2" ry="1.2" fill="#ffb7c5"/>
+<path d="M42 57 Q45 60 48 57" stroke="#c0907a" stroke-width="1.2" fill="none"/>
+<line x1="22" y1="53" x2="36" y2="55" stroke="#ccc" stroke-width="1"/>
+<line x1="22" y1="57" x2="36" y2="57" stroke="#ccc" stroke-width="1"/>
+<line x1="54" y1="55" x2="68" y2="53" stroke="#ccc" stroke-width="1"/>
+<line x1="54" y1="57" x2="68" y2="57" stroke="#ccc" stroke-width="1"/>
+<text x="32" y="38" font-size="14">${ELEM_EMOJI[dominantElem]}</text>`;
+}
+
+// ── Main calculate function ───────────────────────────────────────
+function calculate() {
+  const name   = document.getElementById('name').value || 'あなた';
+  const year   = parseInt(document.getElementById('year').value);
+  const month  = parseInt(document.getElementById('month').value);
+  const day    = parseInt(document.getElementById('day').value);
+  const hour   = parseInt(document.getElementById('hour').value);
+  const gender = document.getElementById('gender').value;
+
+  if (!year || !month || !day) { alert('生年月日を入力してください'); return; }
+  if (year < 1900 || year > 2025) { alert('1900〜2025年の範囲で入力してください'); return; }
+
+  // ── Calculate pillars ──
+  const yp = getYearPillar(year, month, day);
+  const mb = getMonthBranch(year, month, day);
+  const ms = getMonthStem(yp.stem, mb);
+  const dp = getDayPillar(year, month, day);
+  const hb = getHourBranch(hour);
+  const hs = hb >= 0 ? getHourStem(dp.stem, hb) : -1;
+
+  const pillars = [
+    { label:'年柱', stem: yp.stem, branch: yp.branch },
+    { label:'月柱', stem: ms,      branch: mb },
+    { label:'日柱', stem: dp.stem, branch: dp.branch },
+    { label:'時柱', stem: hs,      branch: hb },
+  ];
+
+  // ── Elements count ──
+  const elemCounts = countElements(pillars);
+  const total = Object.values(elemCounts).reduce((a,b)=>a+b,0);
+  const dominant = Object.entries(elemCounts).sort((a,b)=>b[1]-a[1])[0][0];
+  const weakElem = Object.entries(elemCounts).sort((a,b)=>a[1]-b[1])[0][0];
+
+  // ── Render pillars ──
+  const pillarsGrid = document.getElementById('pillarsGrid');
+  pillarsGrid.innerHTML = pillars.map(p => {
+    const sElem = p.stem >= 0 ? STEM_ELEM[p.stem] : null;
+    const bElem = p.branch >= 0 ? BRANCH_ELEM[p.branch] : null;
+    return `<div class="pillar">
+      <div class="pillar-label">${p.label}</div>
+      ${p.stem >= 0   ? `<div class="pillar-stem" style="color:var(--text)">${STEMS[p.stem]}</div>` : `<div class="pillar-stem" style="color:#ccc">─</div>`}
+      ${p.branch >= 0 ? `<div class="pillar-branch" style="color:var(--sub)">${BRANCHES[p.branch]}</div>` : `<div class="pillar-branch" style="color:#ccc">─</div>`}
+      ${sElem ? `<span class="pillar-elem elem-${ELEM_COLORS[sElem]}">${sElem}</span>` : ''}
+    </div>`;
+  }).join('');
+
+  // ── Render Five Elements ──
+  const elemBars = document.getElementById('elemBars');
+  const elemOrder = ['木','火','土','金','水'];
+  const maxCount = Math.max(...Object.values(elemCounts)) || 1;
+  elemBars.innerHTML = elemOrder.map(e => {
+    const c = elemCounts[e];
+    const pct = Math.round(c / maxCount * 100);
+    return `<div class="elem-row">
+      <div class="elem-name">${ELEM_EMOJI[e]}${e}</div>
+      <div class="elem-bar-wrap">
+        <div class="elem-bar bar-${ELEM_COLORS[e]}" style="width:${pct}%"></div>
+      </div>
+      <div class="elem-count">${c}</div>
+    </div>`;
+  }).join('');
+
+  // ── Render personality ──
+  const pers = STEM_PERSONALITY[dp.stem];
+  const persGrid = document.getElementById('personalityGrid');
+  persGrid.innerHTML = `
+    <div class="personality-item" style="grid-column:1/-1">
+      <h4>${pers.title}</h4>
+      <p>${pers.core}</p>
+    </div>
+    <div class="personality-item">
+      <h4>✨ 長所</h4>
+      <p>${pers.traits.slice(0,2).join('・')}</p>
+    </div>
+    <div class="personality-item">
+      <h4>🌱 成長ポイント</h4>
+      <p>${pers.traits.slice(2).join('・')}</p>
+    </div>
+    <div class="personality-item">
+      <h4>${ELEM_EMOJI[dominant]} 強い五行：${dominant}</h4>
+      <p>${ELEM_ADVICE[dominant][0]}</p>
+    </div>
+    <div class="personality-item">
+      <h4>${ELEM_EMOJI[weakElem]} 補うと良い五行：${weakElem}</h4>
+      <p>${ELEM_ADVICE[weakElem][1]}</p>
+    </div>`;
+
+  // ── Fortune (based on birth stats seeded) ──
+  const seed = (dp.idx + month) % 5;
+  const ymod = year % 3 - 1;
+  const fortuneGrid = document.getElementById('fortuneGrid');
+  fortuneGrid.innerHTML = `
+    <div class="fortune-item love">
+      <div class="fortune-icon">💕</div>
+      <div class="fortune-label">恋愛運</div>
+      <div class="fortune-stars">${stars(fortuneRating(3, (dp.stem%3)-1))}</div>
+      <div class="fortune-text">${FORTUNE_TEXTS.love[(seed+0)%5]}</div>
+    </div>
+    <div class="fortune-item work">
+      <div class="fortune-icon">💼</div>
+      <div class="fortune-label">仕事運</div>
+      <div class="fortune-stars">${stars(fortuneRating(3, (yp.stem%3)-1))}</div>
+      <div class="fortune-text">${FORTUNE_TEXTS.work[(seed+1)%5]}</div>
+    </div>
+    <div class="fortune-item health">
+      <div class="fortune-icon">🌿</div>
+      <div class="fortune-label">健康運</div>
+      <div class="fortune-stars">${stars(fortuneRating(4, (mb%3)-1))}</div>
+      <div class="fortune-text">${FORTUNE_TEXTS.health[(seed+2)%5]}</div>
+    </div>
+    <div class="fortune-item money">
+      <div class="fortune-icon">🌟</div>
+      <div class="fortune-label">金銭運</div>
+      <div class="fortune-stars">${stars(fortuneRating(3, (dp.branch%3)-1))}</div>
+      <div class="fortune-text">${FORTUNE_TEXTS.money[(seed+3)%5]}</div>
+    </div>`;
+
+  // ── Lucky info ──
+  const luckyColors = LUCKY_COLORS[dominant];
+  const luckyNums = LUCKY_NUM[dominant];
+  const luckyDir = LUCKY_DIR[dominant];
+  document.getElementById('luckyGrid').innerHTML = `
+    <div class="lucky-chip"><span>ラッキーカラー</span>${luckyColors.join('・')}</div>
+    <div class="lucky-chip"><span>ラッキーナンバー</span>${luckyNums.join('・')}</div>
+    <div class="lucky-chip"><span>ラッキー方角</span>${luckyDir}</div>
+    <div class="lucky-chip"><span>守護五行</span>${ELEM_EMOJI[dominant]} ${dominant}</div>
+    <div class="lucky-chip"><span>補う五行</span>${ELEM_EMOJI[weakElem]} ${weakElem}</div>`;
+
+  // ── Advice ──
+  const advice = ELEM_ADVICE[dominant];
+  document.getElementById('adviceText').innerHTML = `
+    <p style="margin-bottom:12px">✨ <strong>${name}さん</strong>へのメッセージ</p>
+    <p style="margin-bottom:10px">あなたの命式は <strong>${ELEM_EMOJI[dominant]}${dominant}</strong> のエネルギーが豊かです。${pers.core}</p>
+    <p style="margin-bottom:10px">${advice.map(a=>`✦ ${a}`).join('<br>')}</p>
+    <p style="color:var(--sub)">弱い五行「${ELEM_EMOJI[weakElem]}${weakElem}」を意識的に補うことで、さらなる運気向上が期待できます。ラッキーカラー（${luckyColors.join('・')}）を日常に取り入れてみてください。</p>`;
+
+  // ── Result character ──
+  document.getElementById('resultChar').innerHTML = getResultChar(dominant);
+
+  // ── Show results ──
+  document.getElementById('results').style.display = 'block';
+  document.getElementById('results').scrollIntoView({ behavior:'smooth', block:'start' });
+}
+
+// ── Day options update ────────────────────────────────────────────
+function updateDays() {
+  const m = parseInt(document.getElementById('month').value) || 1;
+  const y = parseInt(document.getElementById('year').value) || 2000;
+  const max = new Date(y, m, 0).getDate();
+  const sel = document.getElementById('day');
+  const cur = parseInt(sel.value) || 1;
+  sel.innerHTML = '<option value="">選択</option>' +
+    Array.from({length:max},(_,i)=>`<option value="${i+1}"${i+1===cur?' selected':''}>${i+1}日</option>`).join('');
+}
+document.getElementById('month').addEventListener('change', updateDays);
+document.getElementById('year').addEventListener('change', updateDays);
+updateDays();
+</script>
+</body>
+</html>
